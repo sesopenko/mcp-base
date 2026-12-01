@@ -553,7 +553,10 @@ from `project.env` and substitutes them in-place into every file that embeds tho
 | `README.md` | Docker image name, MCP server name, and package name (`mcp_base`) in code examples and file-path references |
 | `MAINTAINERS.md` | Package name (`mcp_base`) in run commands |
 | `tests/unit/*.py` | Package name in import statements |
-| `dockerhub/repository-overview-copy.md` | Docker image name |
+| `dockerhub/repository-overview-copy.md` | Docker image name and OAuth environment prefix |
+| `deploy/.env.oauth.example` and `deploy/compose.oauth.yaml` | OAuth environment prefix (uppercased package name) |
+| `aidlc-docs/operations/auth0-chatgpt.md` | OAuth environment prefix |
+| `src/mcp_base/config.py` and `tests/unit/test_oauth.py` | OAuth environment prefix |
 | `src/mcp_base/*.py` | Package name in module docstrings and imports |
 | `src/mcp_base/` (directory) | Renamed to `src/${PACKAGE_NAME}/` |
 | `.github/workflows/ci.yml` | `test-template-apply` job block removed (not needed in derived projects) |

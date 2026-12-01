@@ -101,11 +101,11 @@ The script is idempotent — safe to run multiple times.
 
 ## Security
 
-This server has **no authentication** on its MCP endpoint. It is designed for LAN use only.
+The default local mode leaves `/mcp` open to clients that can reach it. Keep
+this mode on a trusted network. For ChatGPT web, enable Auth0 OAuth and serve
+the endpoint through an HTTPS reverse proxy.
 
-**Do not expose this server directly to the internet.**
-
-If you need to access it remotely, place it behind a reverse proxy that handles TLS termination and access control. Configuring a reverse proxy is outside the scope of this project.
+[Configure Auth0 and connect ChatGPT web](aidlc-docs/operations/auth0-chatgpt.md)
 
 ---
 
@@ -135,11 +135,15 @@ level = "info"
 |---|---|---|
 | `level` | `"info"` | Log verbosity. One of: `debug`, `info`, `warning`, `error`. |
 
+OAuth settings come from the environment. See the
+[OAuth environment example](deploy/.env.oauth.example) and
+[standalone Compose file](deploy/compose.oauth.yaml).
+
 ---
 
 ## Connecting an AI Application
 
-This server uses the **Streamable HTTP** MCP transport. Clients communicate via HTTP POST with streaming responses — opening the endpoint in a browser will return a `Not Acceptable` error, which is expected.
+This server uses the **Streamable HTTP** MCP transport.
 
 Point your MCP-compatible AI application at the server's MCP endpoint:
 
@@ -153,7 +157,8 @@ For example, if the server is running on `192.168.1.10` with the default port:
 http://192.168.1.10:8080/mcp
 ```
 
-Consult your AI application's documentation for how to register an MCP server. Ensure it supports the Streamable HTTP transport (most modern MCP clients do).
+For ChatGPT web, use the public HTTPS `/mcp` URL and follow the
+[Auth0 OAuth setup](aidlc-docs/operations/auth0-chatgpt.md).
 
 ---
 
@@ -197,19 +202,18 @@ Copy and adapt this prompt to give your AI assistant clear guidance on using the
 
 ## Architecture
 
-The template follows a clean three-layer separation:
-
 | File | Purpose |
 |---|---|
 | `src/mcp_base/tools.py` | Pure Python functions — one function per tool, no framework coupling |
-| `src/mcp_base/server.py` | FastMCP wiring — registers tool functions with `@mcp.tool()` and runs the server |
-| `src/mcp_base/config.py` | TOML config loading — typed dataclasses for `[server]` and `[logging]` sections |
+| `src/mcp_base/server.py` | Constructs FastMCP, registers tools, and runs the server |
+| `src/mcp_base/config.py` | Loads TOML and OAuth environment settings |
+| `src/mcp_base/auth0.py` | Auth0 discovery, bearer-token verification, and tool auth metadata |
 | `src/mcp_base/logging.py` | Structured logger factory |
 
 ### Adding a tool
 
 1. Add a function to `src/mcp_base/tools.py` with a Google-style docstring and full type annotations.
-2. Import the function in `src/mcp_base/server.py` and register it with `@mcp.tool()`.
+2. Import the function in `src/mcp_base/server.py` and register it with `server.tool(function)`.
 3. Add a unit test in `tests/unit/`.
 4. Add a row to the **Available Tools** table in this README.
 

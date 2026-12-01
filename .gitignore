@@ -69,6 +69,7 @@ celerybeat.pid
 .env
 .env.*
 !.env.example
+!deploy/.env.oauth.example
 
 # VS Code
 .vscode/

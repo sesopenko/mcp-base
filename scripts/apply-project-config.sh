@@ -64,6 +64,17 @@ substitute "sesopenko/mcp-base" "${DOCKER_IMAGE}" "${REPO_ROOT}/README.md"
 substitute "mcp-base" "${MCP_SERVER_NAME}" "${REPO_ROOT}/README.md"
 substitute "mcp_base" "${PACKAGE_NAME}" "${REPO_ROOT}/README.md"
 
+# OAuth settings use the uppercased package name as the environment prefix.
+for f in \
+  "${REPO_ROOT}/src/mcp_base/config.py" \
+  "${REPO_ROOT}/tests/unit/test_oauth.py" \
+  "${REPO_ROOT}/deploy/.env.oauth.example" \
+  "${REPO_ROOT}/deploy/compose.oauth.yaml" \
+  "${REPO_ROOT}/aidlc-docs/operations/auth0-chatgpt.md" \
+  "${REPO_ROOT}/dockerhub/repository-overview-copy.md"; do
+  substitute "MCP_BASE" "${PACKAGE_NAME^^}" "${f}"
+done
+
 # MAINTAINERS.md — package name
 echo "MAINTAINERS.md"
 substitute "mcp_base" "${PACKAGE_NAME}" "${REPO_ROOT}/MAINTAINERS.md"

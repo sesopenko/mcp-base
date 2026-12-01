@@ -13,24 +13,39 @@ import argparse
 from pathlib import Path
 
 import fastmcp
+import uvicorn
+from starlette.applications import Starlette
 
-from mcp_base.config import load_config
+from mcp_base.auth0 import MCP_PATH, _AuthorizationHeaderGuard, _OAuthToolMetadata, create_auth0_provider
+from mcp_base.config import OAuthConfig, load_config, load_oauth_config
 from mcp_base.logging import Logger, make_logger
-from mcp_base.tools import health_check as _health_check
-
-mcp = fastmcp.FastMCP("mcp-base")
+from mcp_base.tools import health_check
 
 _logger: Logger | None = None
 
 
-@mcp.tool()
-def health_check() -> dict[str, str]:
-    """Return a simple health status indicating the server is running.
+def _create_server(oauth: OAuthConfig | None) -> fastmcp.FastMCP:
+    provider = create_auth0_provider(oauth) if oauth is not None else None
+    server = fastmcp.FastMCP("mcp-base", auth=provider)
+    server.tool(health_check)
+    return server
+
+
+def create_oauth_app(oauth: OAuthConfig) -> Starlette:
+    """Build the OAuth-protected Streamable HTTP application.
+
+    Args:
+        oauth: Validated Auth0 deployment settings.
 
     Returns:
-        A dict with a single ``status`` key set to ``"ok"``.
+        The ASGI application exposing MCP and its discovery metadata.
     """
-    return _health_check()
+    server = _create_server(oauth)
+    server.add_middleware(_OAuthToolMetadata())
+    app = server.http_app(path=MCP_PATH)
+    # Install the guard ahead of the framework's bearer-token parser.
+    app.add_middleware(_AuthorizationHeaderGuard, public_url=oauth.public_url)
+    return app
 
 
 def main() -> None:
@@ -45,12 +60,24 @@ def main() -> None:
     args = parser.parse_args()
 
     config = load_config(args.config)
+    oauth = load_oauth_config()
 
     global _logger
     _logger = make_logger(config.logging.level)
 
-    mcp.run(
-        transport="streamable-http",
-        host=config.server.host,
-        port=config.server.port,
-    )
+    if oauth is None:
+        _create_server(None).run(
+            transport="streamable-http",
+            path=MCP_PATH,
+            host=config.server.host,
+            port=config.server.port,
+        )
+    else:
+        uvicorn.run(
+            create_oauth_app(oauth),
+            host=config.server.host,
+            port=config.server.port,
+            lifespan="on",
+            proxy_headers=False,
+            ws="none",
+        )

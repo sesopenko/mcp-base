@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Bare-bones FastMCP server template"
 requires-python = ">=3.13"
 dependencies = [
-    "fastmcp>=2.0",
+    "fastmcp==4.1.4",
+    "mcp-types>=2.3.0",
+    "pydantic>=2.12.5",
+    "starlette>=1.0",
+    "uvicorn>=0.40",
 ]
 
 [project.scripts]
@@ -19,6 +23,8 @@ packages = ["src/mcp_base"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.16.0",
+    "joserfc>=1.7.7",
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "pytest-cov>=5.0",

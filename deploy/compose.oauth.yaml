@@ -1,0 +1,15 @@
+services:
+  mcp:
+    image: ${MCP_BASE_IMAGE:?set a pinned OAuth-capable image}
+    restart: unless-stopped
+    ports:
+      - "${MCP_BASE_PRIVATE_BIND_IP:?set a private proxy-reachable address}:8080:8080"
+    volumes:
+      - ./config.toml:/config/config.toml:ro
+    environment:
+      MCP_BASE_AUTH_MODE: oauth
+      MCP_BASE_OAUTH_PROVIDER: auth0
+      MCP_BASE_PUBLIC_URL: ${MCP_BASE_PUBLIC_URL:?set the public HTTPS origin}
+      MCP_BASE_OAUTH_ISSUER: ${MCP_BASE_OAUTH_ISSUER:?set the exact Auth0 issuer}
+      MCP_BASE_OAUTH_ALLOWED_SUBJECTS: ${MCP_BASE_OAUTH_ALLOWED_SUBJECTS:?set the allowed Auth0 subjects}
+      MCP_BASE_OAUTH_ALLOWED_CLIENT_IDS: ${MCP_BASE_OAUTH_ALLOWED_CLIENT_IDS:?set the allowed Auth0 client IDs}

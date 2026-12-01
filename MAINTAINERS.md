@@ -86,6 +86,17 @@ docker compose up
 uv run pytest tests/unit/
 ```
 
+### Auth0 OAuth checks
+
+```bash
+uv run pytest tests/unit/test_oauth.py
+docker compose --project-directory . --env-file deploy/.env.oauth.example -f deploy/compose.oauth.yaml config --quiet
+```
+
+The tests use local signing keys and mocked Auth0 endpoints. The Compose
+command checks the example using placeholder values. Follow the staging
+checks in [the ChatGPT setup guide](aidlc-docs/operations/auth0-chatgpt.md).
+
 ---
 
 ## Publishing Docker Images

@@ -55,6 +55,21 @@ port = 8080        # port the MCP server listens on
 level = "info"     # log verbosity: debug, info, warning, error
 ```
 
+The default `MCP_BASE_AUTH_MODE=none` is for trusted local use. To connect
+ChatGPT web, set the following environment variables and serve `/mcp` over
+HTTPS.
+
+| Variable | Purpose |
+|---|---|
+| `MCP_BASE_AUTH_MODE=oauth` | Require OAuth for MCP requests |
+| `MCP_BASE_OAUTH_PROVIDER=auth0` | Use Auth0 as the authorization server |
+| `MCP_BASE_PUBLIC_URL` | Public HTTPS origin without a trailing slash |
+| `MCP_BASE_OAUTH_ISSUER` | Exact Auth0 issuer with its trailing slash |
+| `MCP_BASE_OAUTH_ALLOWED_SUBJECTS` | Comma-separated approved Auth0 user IDs |
+| `MCP_BASE_OAUTH_ALLOWED_CLIENT_IDS` | Comma-separated approved OAuth client IDs |
+
+[ChatGPT custom MCP setup](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+
 ---
 
 ## Connecting an AI Application
@@ -71,7 +86,7 @@ For example, if the server is running on `192.168.1.10` with the default port:
 http://192.168.1.10:8080/mcp
 ```
 
-Consult your AI application's documentation for how to register an MCP server.
+For ChatGPT web, register the public HTTPS `/mcp` URL with OAuth enabled.
 
 ---
 
