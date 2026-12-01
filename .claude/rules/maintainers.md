@@ -16,7 +16,7 @@
 
 ### Example entry format
 
-```markdown
+````markdown
 ## Running Tests
 
 ### Unit tests
@@ -32,4 +32,4 @@ Requires a running Transmission instance (see docker-compose.test.yml).
 ```bash
 uv run pytest tests/integration/
 ```
-```
+````

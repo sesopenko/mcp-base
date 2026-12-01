@@ -194,7 +194,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 - Work that benefits from shared team understanding
 - Projects where requirements clarity is valuable
 
-**ASSESSMENT PROCESS**: 
+**ASSESSMENT PROCESS**:
 1. Analyze request complexity and scope
 2. Identify user impact (direct or indirect)
 3. Evaluate business context and stakeholder needs

@@ -141,6 +141,16 @@ The `.claude/rules/` directory contains a set of standing instructions that are 
 - The agent follows the AIDLC (AI-Driven Development Lifecycle) workflow for non-trivial changes: inception (requirements and design), construction (code generation), and operations (placeholder)
 - Each phase requires explicit user approval before proceeding
 
+### Using these rules with agents that read AGENTS.md
+
+Run this command after editing `.claude/rules/` to rebuild the root `AGENTS.md`:
+
+```bash
+bash scripts/build-agents.sh
+```
+
+The build combines the Markdown rules in filename order. `scripts/apply-project-config.sh` also rebuilds `AGENTS.md` when customising the template.
+
 ### Using these rules in Cursor
 
 The rules are written for Claude Code but the same constraints apply in Cursor. Run the following script to copy them into `.cursor/rules/` with the `.mdc` extension and the frontmatter Cursor requires for always-on rules:

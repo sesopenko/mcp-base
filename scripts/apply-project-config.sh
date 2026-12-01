@@ -51,6 +51,9 @@ substitute "sesopenko/mcp-base" "${DOCKER_IMAGE}" "${REPO_ROOT}/.claude/rules/re
 echo ".claude/rules/readme-docker-compose.md"
 substitute "sesopenko/mcp-base" "${DOCKER_IMAGE}" "${REPO_ROOT}/.claude/rules/readme-docker-compose.md"
 
+# Rebuild AGENTS.md from the updated rules.
+bash "${REPO_ROOT}/scripts/build-agents.sh"
+
 # Dockerfile — MCP server name in CMD directive
 echo "Dockerfile"
 substitute "mcp-base" "${MCP_SERVER_NAME}" "${REPO_ROOT}/Dockerfile"
